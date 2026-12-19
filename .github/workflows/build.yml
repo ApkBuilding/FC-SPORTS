@@ -1,20 +1,40 @@
-name: FC SPORTS Android Build
+
+name: FC SPORTS Android APK Build
 
 on:
   workflow_dispatch:
 
 jobs:
   build:
+    name: Build FC SPORTS APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Check project
+      - name: Verify Unity Project
         run: |
-          if [ ! -d "Assets" ]; then
-            echo "Unity Assets folder not found"
+          if [ ! -d "Assets" ] || [ ! -d "ProjectSettings" ]; then
+            echo "Complete Unity project is missing."
+            echo "Assets and ProjectSettings are required."
             exit 1
           fi
-          echo "FC SPORTS source found"
+
+      - name: Build Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          targetPlatform: Android
+          buildName: FC_SPORTS
+          buildsPath: build
+          androidAppBundle: false
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FC-SPORTS-APK
+          path: build/**/*.apk
+          if-no-files-found: error
