@@ -1,0 +1,20 @@
+name: FC SPORTS Android Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check project
+        run: |
+          if [ ! -d "Assets" ]; then
+            echo "Unity Assets folder not found"
+            exit 1
+          fi
+          echo "FC SPORTS source found"
